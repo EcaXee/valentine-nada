@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALENTINE DAY FOR U ❤️ NADA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #e0f2fe;
+            overflow-x: hidden;
+        }
+
+        .font-chiikawa { font-family: 'Fredoka', sans-serif; }
+
+        .floating-emoji {
+            position: fixed;
+            pointer-events: none;
+            z-index: -1;
+            animation: float 6s ease-in infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 5px solid #bae6fd;
+            box-shadow: 0 20px 50px rgba(186, 230, 253, 0.5);
+        }
+
+        canvas {
+            touch-action: none;
+            background: #fdf2f8;
+            border-radius: 20px;
+            cursor: crosshair;
+        }
+
+        .chiikawa-btn {
+            background: linear-gradient(135deg, #fbadbc 0%, #f472b6 100%);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .chiikawa-btn:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 10px 20px rgba(244, 114, 182, 0.3);
+        }
+
+        .album-item {
+            border: 4px solid white;
+            transition: all 0.3s ease;
+        }
+
+        #game-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #game-container::-webkit-scrollbar-thumb {
+            background-color: #bae6fd;
+            border-radius: 10px;
+        }
+        
+        .screen { transition: all 0.5s ease-in-out; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <audio id="bgMusic" loop>
+        <source src="asset/SPONTAN%20(tanpa)%20UHUY!.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="decor-container"></div>
+
+    <div id="game-container" class="w-full max-w-lg glass-card rounded-[45px] overflow-hidden relative z-10 p-6 text-center max-h-[95vh] overflow-y-auto">
+        
+        <div id="screen-start" class="screen py-4">
+            <h1 class="text-4xl font-chiikawa text-blue-500 mb-6 uppercase tracking-tighter leading-none">VALENTINE DAY<br><span class="text-pink-400">FOR U</span></h1>
+            
+            <div class="relative inline-block mb-8">
+                <img src="asset/1.jpeg" alt="Sampul Nada" class="w-64 h-64 object-cover rounded-[40px] border-8 border-pink-100 shadow-xl mx-auto transform rotate-2">
+                <div class="absolute -top-4 -left-4 text-4xl animate-pulse">☁️</div>
+                <div class="absolute -bottom-4 -right-4 text-4xl animate-bounce">🎀</div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-blue-400 mb-2">Special for NADA ✨</h2>
+            <p class="text-gray-500 mb-8 px-6 text-sm leading-relaxed italic">"Ayo selesaikan tantangannya untuk melihat kenangan kita!"</p>
+            
+            <button onclick="startQuiz()" class="chiikawa-btn text-white font-bold py-5 px-14 rounded-full shadow-lg text-xl uppercase tracking-widest">
+                START! 🚀
+            </button>
+        </div>
+
+        <div id="screen-quiz" class="screen hidden py-8">
+            <div class="text-pink-300 font-bold mb-2 uppercase tracking-widest text-[10px]">Challenge #1</div>
+            <h2 id="quiz-question" class="text-2xl font-bold text-blue-600 mb-10 px-4 leading-snug">Pertanyaan...</h2>
+            <div id="quiz-options" class="grid grid-cols-1 gap-4 px-4"></div>
+            <div class="mt-12 flex justify-center gap-2">
+                <div id="dot-1" class="w-3 h-3 rounded-full bg-pink-100"></div>
+                <div id="dot-2" class="w-3 h-3 rounded-full bg-pink-100"></div>
+                <div id="dot-3" class="w-3 h-3 rounded-full bg-pink-100"></div>
+            </div>
+        </div>
+
+        <div id="screen-game-bucket" class="screen hidden py-4">
+            <h2 class="text-2xl font-chiikawa text-blue-400 mb-2">Tangkap Love! 🧺</h2>
+            <p class="text-xs text-pink-400 mb-2 font-bold uppercase">Target: 80 Poin!</p>
+            <div class="flex justify-between font-bold text-pink-400 mb-3 px-6">
+                <span class="bg-white px-3 py-1 rounded-full shadow-sm text-xs">Skor: <span id="bucket-score">0</span></span>
+                <span class="bg-white px-3 py-1 rounded-full shadow-sm text-xs text-blue-400">Waktu: <span id="bucket-time">25</span>s</span>
+            </div>
+            <canvas id="bucketCanvas" class="w-full border-4 border-white shadow-lg mx-auto"></canvas>
+            <div id="retry-bucket" class="hidden mt-4">
+                <p class="text-red-400 text-sm font-bold mb-2">Yah, dikit lagi! Ayo coba lagi Nada!</p>
+                <button onclick="initBucketGame()" class="bg-blue-400 text-white px-8 py-3 rounded-full text-sm font-bold shadow-md hover:bg-blue-500">RETRY 🔄</button>
+            </div>
+        </div>
+
+        <div id="screen-game-archer" class="screen hidden py-4">
+            <h2 class="text-2xl font-chiikawa text-pink-400 mb-2">Panah Cintaku! 🏹</h2>
+            <div class="flex justify-center mb-4">
+                <span class="bg-white px-6 py-2 rounded-full shadow-md font-bold text-blue-500">
+                    Hits: <span id="archer-score" class="text-xl">0</span> / 10
+                </span>
+            </div>
+            <canvas id="archerCanvas" class="w-full border-4 border-white shadow-lg mx-auto"></canvas>
+            <p class="mt-4 text-[10px] text-blue-300 font-bold uppercase tracking-widest animate-pulse">Ketuk layar untuk memanah!</p>
+        </div>
+
+        <div id="screen-album" class="screen hidden py-4 text-center">
+            <h1 class="text-3xl font-chiikawa text-pink-500 mb-6 uppercase tracking-tighter leading-none">Our Sweet<br>Moments ✨</h1>
+            
+            <div class="bg-white/80 p-6 rounded-[35px] border-4 border-pink-100 mb-8 shadow-sm mx-2">
+                <p class="text-gray-700 leading-relaxed font-medium italic text-sm">
+                    "Nada, makasih ya udah nyelesain semua gamenya! Lihat deh momen-momen kecil kita di bawah ini..."
+                </p>
+            </div>
+
+            <div class="bg-blue-50/50 rounded-[35px] p-6 mb-8 border-2 border-blue-100 mx-2">
+                <div id="album-grid" class="grid grid-cols-2 gap-4">
+                    </div>
+            </div>
+
+            <button onclick="showScreen('screen-closing')" class="chiikawa-btn text-white font-bold py-4 px-10 rounded-full shadow-lg text-sm uppercase tracking-widest transition-all">
+                Lanjut ke Penutup 🎁
+            </button>
+        </div>
+
+        <div id="screen-closing" class="screen hidden py-8 text-center">
+            <h1 class="text-3xl font-chiikawa text-blue-500 mb-8 uppercase tracking-tighter">FOR NADA 🌸</h1>
+            
+            <div class="mb-10 px-2">
+                <div class="relative group">
+                    <video id="closingVideo" class="w-full rounded-[40px] border-8 border-white shadow-2xl transition-transform duration-500 hover:scale-[1.02]" controls>
+                        <source src="asset/5.mp4" type="video/mp4">
+                    </video>
+                </div>
+                
+                <div class="mt-8 p-6 bg-white rounded-[35px] border-4 border-pink-50 shadow-sm">
+                    <p class="text-pink-500 font-bold italic mb-2">Pesan terakhir buat kamu:</p>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        "Terima kasih sudah menjadi bagian terindah dalam hariku. Happy Valentine Day... Spontan? UHUY!" ❤️
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="text-blue-300 hover:text-blue-500 font-bold py-4 px-6 text-[10px] uppercase tracking-widest transition-colors">
+                Ulangi Dari Awal 🔄
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const CONFIG = {
+            // Menggunakan folder 'asset' kecil sesuai gambar Anda
+            musicFile: 'asset/SPONTAN (tanpa) UHUY!.mp3',
+            albumAssets: [
+                { type: 'img', src: 'asset/2.jpeg' },
+                { type: 'img', src: 'asset/3.jpeg' },
+                { type: 'img', src: 'asset/4.jpeg' },
+                { type: 'img', src: 'asset/6.jpeg' },
+                { type: 'img', src: 'asset/7.jpeg' },
+                { type: 'img', src: 'asset/8.jpeg' },
+                { type: 'img', src: 'asset/9.jpeg' },
+                { type: 'vid', src: 'asset/10.mp4' }
+            ],
+            questions: [
+                {
+                    q: "Kalau tiba-tiba aku jadi Pudding Chiikawa yang gemoy, kamu bakal apain?",
+                    a: ["Langsung hap! 😋", "Peluk biar gak dimakan", "Foto dulu 100x", "Kasih topping biar manis"]
+                },
+                {
+                    q: "Seberapa sabar kamu kalau aku lagi manja level maksimal?",
+                    a: ["Sejuta persen! ✨", "Sabar (asal disuapin)", "Gak ada batasnya", "Sabar banget (bohong)"]
+                },
+                {
+                    q: "Cokelat paling mahal sedunia atau senyuman aku tiap pagi?",
+                    a: ["Senyum kamu dong!", "Cokelat (bagi dua ya)", "Senyum + Cokelat", "Dua-duanya! 😁"]
+                }
+            ]
+        };
+
+        let currentQuizIndex = 0;
+        let bucketScore = 0;
+        let archerScore = 0;
+        let musicStarted = false;
+        let bucketTimer;
+        let bucketLoop;
+
+        const bgMusic = document.getElementById('bgMusic');
+
+        function setupSmartMusic(videoElement) {
+            videoElement.addEventListener('play', () => { bgMusic.pause(); });
+            videoElement.addEventListener('pause', () => { bgMusic.play(); });
+            videoElement.addEventListener('ended', () => { bgMusic.play(); });
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+            document.getElementById('game-container').scrollTop = 0;
+        }
+
+        function startMusic() {
+            if (!musicStarted) {
+                bgMusic.play().then(() => {
+                    musicStarted = true;
+                }).catch(e => console.warn("Autoplay ditunda"));
+            }
+        }
+
+        function createDecorations() {
+            const container = document.getElementById('decor-container');
+            const items = ['⭐', '🎀', '☁️', '🌸', '🍮', '🍡', '💓', '✨'];
+            setInterval(() => {
+                const item = document.createElement('div');
+                item.className = 'floating-emoji text-2xl opacity-40';
+                item.innerHTML = items[Math.floor(Math.random() * items.length)];
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                container.appendChild(item);
+                setTimeout(() => item.remove(), 6000);
+            }, 600);
+        }
+
+        function startQuiz() {
+            startMusic();
+            showScreen('screen-quiz');
+            loadQuiz();
+        }
+
+        function loadQuiz() {
+            const q = CONFIG.questions[currentQuizIndex];
+            document.getElementById('quiz-question').innerText = q.q;
+            
+            for(let i=1; i<=3; i++) {
+                const dot = document.getElementById('dot-'+i);
+                if (i <= currentQuizIndex + 1) dot.style.backgroundColor = '#f472b6';
+            }
+
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+            
+            q.a.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white border-2 border-blue-50 hover:border-pink-300 text-gray-500 font-bold py-4 px-4 rounded-3xl transition-all shadow-sm text-sm";
+                btn.innerText = answer;
+                btn.onclick = () => {
+                    currentQuizIndex++;
+                    if (currentQuizIndex < CONFIG.questions.length) {
+                        loadQuiz();
+                    } else {
+                        initBucketGame();
+                    }
+                };
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function initBucketGame() {
+            showScreen('screen-game-bucket');
+            document.getElementById('retry-bucket').classList.add('hidden');
+            const canvas = document.getElementById('bucketCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 300;
+            canvas.height = 380;
+
+            bucketScore = 0;
+            document.getElementById('bucket-score').innerText = bucketScore;
+            let bucket = { x: 115, y: 310, w: 70, h: 55 };
+            let items = [];
+            let timeLeft = 25;
+            document.getElementById('bucket-time').innerText = timeLeft;
+
+            const moveHandler = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                bucket.x = (clientX - rect.left) * (canvas.width / rect.width) - bucket.w / 2;
+                if (bucket.x < 0) bucket.x = 0;
+                if (bucket.x > canvas.width - bucket.w) bucket.x = canvas.width - bucket.w;
+            };
+
+            canvas.addEventListener('mousemove', moveHandler);
+            canvas.addEventListener('touchmove', moveHandler, { passive: false });
+
+            bucketTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('bucket-time').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(bucketTimer);
+                    clearInterval(bucketLoop);
+                    if (bucketScore >= 80) initArcherGame();
+                    else document.getElementById('retry-bucket').classList.remove('hidden');
+                }
+            }, 1000);
+
+            bucketLoop = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (Math.random() < 0.15) {
+                    items.push({ x: Math.random() * (canvas.width - 20), y: -20, speed: 3 + Math.random() * 4, char: Math.random() > 0.3 ? '💖' : '💓' });
+                }
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.roundRect(bucket.x, bucket.y + 10, bucket.w, bucket.h - 10, 5); ctx.fill();
+                ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3; ctx.beginPath();
+                ctx.arc(bucket.x + bucket.w/2, bucket.y + 15, 25, Math.PI, 0); ctx.stroke();
+                ctx.fillStyle = 'white'; ctx.font = 'bold 10px Quicksand';
+                ctx.fillText('LOVE', bucket.x + 22, bucket.y + 35);
+
+                items.forEach((h, index) => {
+                    h.y += h.speed;
+                    ctx.font = '24px Arial'; ctx.fillText(h.char, h.x, h.y);
+                    if (h.y > bucket.y && h.y < bucket.y + bucket.h && h.x > bucket.x - 5 && h.x < bucket.x + bucket.w) {
+                        items.splice(index, 1); bucketScore++;
+                        document.getElementById('bucket-score').innerText = bucketScore;
+                    }
+                    if (h.y > canvas.height) items.splice(index, 1);
+                });
+            }, 1000/60);
+        }
+
+        function initArcherGame() {
+            showScreen('screen-game-archer');
+            const canvas = document.getElementById('archerCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 300;
+            canvas.height = 380;
+            archerScore = 0;
+            document.getElementById('archer-score').innerText = archerScore;
+            let targets = [];
+            let arrows = [];
+
+            const inputHandler = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const tx = (clientX - rect.left) * (canvas.width / rect.width);
+                const ty = (clientY - rect.top) * (canvas.height / rect.height);
+                arrows.push({ x: canvas.width/2, y: canvas.height - 20, tx: tx, ty: ty, speed: 10 });
+            };
+
+            canvas.addEventListener('mousedown', inputHandler);
+            canvas.addEventListener('touchstart', inputHandler);
+
+            const gameLoop = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 4; ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height + 10, 40, Math.PI, 0); ctx.stroke();
+
+                if (Math.random() < 0.05) targets.push({ x: Math.random() * (canvas.width - 40), y: canvas.height + 20, speed: 2 + Math.random() * 2, size: 35 });
+
+                arrows.forEach((a, aIdx) => {
+                    let angle = Math.atan2(a.ty - a.y, a.tx - a.x);
+                    a.x += Math.cos(angle) * a.speed; a.y += Math.sin(angle) * a.speed;
+                    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2; ctx.beginPath();
+                    ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - Math.cos(angle)*15, a.y - Math.sin(angle)*15); ctx.stroke();
+
+                    targets.forEach((t, tIdx) => {
+                        const dist = Math.hypot(a.x - (t.x + t.size/2), a.y - (t.y - t.size/2));
+                        if (dist < t.size) {
+                            targets.splice(tIdx, 1); arrows.splice(aIdx, 1);
+                            archerScore++; document.getElementById('archer-score').innerText = archerScore;
+                            if (archerScore >= 10) { clearInterval(gameLoop); setTimeout(showAlbumScreen, 800); }
+                        }
+                    });
+                    if (a.y < -20 || a.x < -20 || a.x > canvas.width + 20) arrows.splice(aIdx, 1);
+                });
+
+                targets.forEach((t, index) => {
+                    t.y -= t.speed; ctx.font = t.size + 'px Arial'; ctx.fillText('💖', t.x, t.y);
+                    if (t.y < -50) targets.splice(index, 1);
+                });
+            }, 1000/60);
+        }
+
+        function showAlbumScreen() {
+            showScreen('screen-album');
+            const grid = document.getElementById('album-grid');
+            grid.innerHTML = '';
+            
+            CONFIG.albumAssets.forEach(asset => {
+                const container = document.createElement('div');
+                container.className = "album-item bg-white p-1 rounded-2xl shadow-sm overflow-hidden";
+                
+                if(asset.type === 'img') {
+                    const el = document.createElement('img'); 
+                    el.src = asset.src;
+                    el.className = "w-full h-32 object-cover rounded-xl";
+                    el.onerror = () => { el.src = "https://via.placeholder.com/300x300/e0f2fe/f472b6?text=Moment"; };
+                    container.appendChild(el);
+                } else {
+                    const el = document.createElement('video'); 
+                    el.src = asset.src;
+                    el.className = "w-full h-32 object-cover rounded-xl";
+                    el.controls = true; 
+                    el.playsInline = true;
+                    setupSmartMusic(el);
+                    container.appendChild(el);
+                }
+                grid.appendChild(container);
+            });
+        }
+
+        const closingVideo = document.getElementById('closingVideo');
+        setupSmartMusic(closingVideo);
+
+        window.onload = createDecorations;
+    </script>
+</body>
+</html>
